@@ -1,0 +1,2 @@
+#!/usr/bin/env bash
+exec scrcpy --new-display=1920x1080/180 --turn-screen-off --stay-awake --keyboard=uhid --mouse=uhid "$@"

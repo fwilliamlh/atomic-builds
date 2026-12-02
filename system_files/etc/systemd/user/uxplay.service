@@ -1,0 +1,10 @@
+[Unit]
+Description=AirPlay Receiver
+After=network.target graphical-session.target
+
+[Service]
+ExecStart=/usr/bin/uxplay -n "Atomic-Receiver" -vs waylandsink
+Restart=on-failure
+
+[Install]
+WantedBy=default.target

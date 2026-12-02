@@ -1,0 +1,12 @@
+#!/usr/bin/env bash
+set -euo pipefail
+adb wait-for-device
+cat << 'INNER' > /tmp/install-fedora-termux.sh
+#!/data/data/com.termux/files/usr/bin/bash
+pkg update -y && pkg install -y proot-distro pulseaudio
+proot-distro install fedora
+echo "Installation complete."
+INNER
+adb push /tmp/install-fedora-termux.sh /sdcard/Download/install-fedora-termux.sh
+rm -f /tmp/install-fedora-termux.sh
+echo "Script pushed to device."

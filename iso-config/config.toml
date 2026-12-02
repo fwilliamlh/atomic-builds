@@ -1,0 +1,22 @@
+[customizations.installer.kickstart]
+contents = """
+text
+network --bootproto=dhcp --device=link --activate
+zerombr
+clearpart --all --initlabel
+
+part /boot/efi --fstype="efi" --size=512 --fsoptions="umask=0077,shortname=winnt"
+part /boot --fstype="ext4" --size=1024
+part btrfs.01 --fstype="btrfs" --size=1 --grow
+btrfs none --label=fedora btrfs.01
+btrfs / --subvol --name=root fedora
+btrfs /var/home --subvol --name=home fedora
+
+bootloader --append="rhgb quiet intel_pstate=active"
+reboot --eject
+
+%post --erroronfail
+refind-install --yes || true
+systemctl --global enable uxplay.service || true
+%end
+"""
