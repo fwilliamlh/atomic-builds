@@ -23,11 +23,9 @@ RUN firewall-offline-cmd --add-service=kdeconnect || true && \
     firewall-offline-cmd --add-port=5353/udp --add-port=7000-7001/tcp --add-port=7011/udp --add-port=47984-48010/tcp --add-port=47984-48010/udp || true
 
 # Prepare system services
-RUN systemctl mask power-profiles-daemon.service cosmic-greeter.service && \
-    systemctl enable \
-        tlp.service \
+RUN systemctl mask  cosmic-greeter.service && \
+    systemctl enable -f \
         thermald.service \
-        mbpfan.service \
         lactd.service \
         usbmuxd.service \
         waydroid-container.service \
