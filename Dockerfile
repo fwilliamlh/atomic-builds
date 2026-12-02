@@ -9,12 +9,11 @@ RUN dnf copr enable -y ryanabx/cosmic-epoch && \
     dnf copr enable -y zeno/scrcpy && \
     dnf install -y --setopt=install_weak_deps=False \
         cosmic-desktop \
-        tlp tlp-rdw thermald mbpfan cpupower-gui lact \
+        thermald lact \
         lm_sensors smartmontools nvme-cli msr-tools \
-        refind efibootmgr parted dmg2img \
+        rEFInd efibootmgr parted dmg2img \
         libimobiledevice ifuse usbmuxd uxplay gstreamer1-libav gstreamer1-plugins-bad-free \
         android-tools scrcpy waydroid \
-        lizardbyte-sunshine \
         podman podman-compose distrobox \
         libvirt virt-manager qemu-kvm && \
     dnf clean all
