@@ -27,7 +27,16 @@ REPORT=$(mktemp)
 yad --text-info --title="Post-Install Thermal & Hardware Diagnostics" \
     --width=760 --height=560 --fontname="Monospace 10" \
     --filename="$REPORT" \
-    --button="Open Power Hub:2" --button="Close:0"
+    --button="Open Power Hub:2" --button="Link Devices & Accounts:3" --button="Close:0"
 RET=$?
 rm -f "$REPORT"
-[ "$RET" -eq 2 ] && /usr/bin/atomic-power-hub &
+
+if [ "$RET" -eq 2 ]; then
+  /usr/bin/atomic-power-hub &
+elif [ "$RET" -eq 3 ]; then
+  /usr/bin/atomic-link-wizard &
+else
+  notify-send -a "Atomic Setup" -i preferences-desktop-user \
+    "Ready to link your devices & accounts?" \
+    "Open 'Atomic Device & Account Linker' from your app menu anytime to pair Android, iOS, or browser sync."
+fi

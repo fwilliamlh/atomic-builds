@@ -1,0 +1,53 @@
+#!/usr/bin/env bash
+RESULT=$(yad --form --title="Power, Sleep & Matrix Screensaver Setup" \
+  --text="Configure display dimming, sleep timeouts, and the Matrix digital rain screensaver.\n<i>Hover over any field for a breakdown of what it controls.</i>" \
+  --width=560 --separator="|" \
+  --field="Screen Dim Timeout (Minutes)!Dims display backlight after inactivity (0 = Never):CB" "5!10!15!30!0" \
+  --field="Screen Shut-Off (Minutes)!Turns off display output via DPMS (0 = Never):CB" "15!10!30!60!0" \
+  --field="System Sleep / Suspend (Minutes)!Suspends PC to RAM after inactivity (0 = Never / Recommended for HTPC):CB" "0!30!60!120" \
+  --field="Matrix Rain Screensaver (Minutes)!Launches fullscreen green Matrix code rain after inactivity (0 = Disabled):CB" "5!3!10!15!0" \
+  --button="Apply Settings:0" --button="Preview Matrix Rain:2" --button="Close:1")
+
+RET=$?
+if [ "$RET" -eq 2 ]; then
+  konsole --fullscreen --hide-menubar --hide-tabbar -e /usr/bin/atomic-matrix-rain 2>/dev/null || \
+  ptyxis --fullscreen -- /usr/bin/atomic-matrix-rain
+  exit 0
+elif [ "$RET" -ne 0 ]; then
+  exit 0
+fi
+
+IFS='|' read -r DIM_MIN OFF_MIN SLEEP_MIN MATRIX_MIN <<< "$RESULT"
+
+# Apply KDE PowerDevil settings (if kwriteconfig6 is present)
+if command -v kwriteconfig6 >/dev/null; then
+  [ "$DIM_MIN" -gt 0 ] && kwriteconfig6 --file powerdevilrc --group AC --group DimDisplay --key idleTime $((DIM_MIN * 60000)) || kwriteconfig6 --file powerdevilrc --group AC --group DimDisplay --delete
+  [ "$OFF_MIN" -gt 0 ] && kwriteconfig6 --file powerdevilrc --group AC --group DPMSControl --key idleTime $((OFF_MIN * 60)) || kwriteconfig6 --file powerdevilrc --group AC --group DPMSControl --delete
+  if [ "$SLEEP_MIN" -gt 0 ]; then
+    kwriteconfig6 --file powerdevilrc --group AC --group SuspendSession --key idleTime $((SLEEP_MIN * 60000))
+    kwriteconfig6 --file powerdevilrc --group AC --group SuspendSession --key suspendType 1
+  else
+    kwriteconfig6 --file powerdevilrc --group AC --group SuspendSession --delete
+  fi
+fi
+
+# Save Matrix Screensaver config & enable autostart watcher
+mkdir -p "$HOME/.config/autostart"
+echo "TIMEOUT_MIN=$MATRIX_MIN" > "$HOME/.config/atomic-screensaver.conf"
+pkill -f "atomic-matrix-idle" 2>/dev/null || true
+
+if [ "$MATRIX_MIN" -gt 0 ]; then
+  cat << 'AUTO' > "$HOME/.config/autostart/atomic-matrix-idle.desktop"
+[Desktop Entry]
+Type=Application
+Name=Atomic Matrix Screensaver Watcher
+Exec=/usr/bin/atomic-matrix-idle
+X-GNOME-Autostart-enabled=true
+AUTO
+  nohup /usr/bin/atomic-matrix-idle >/dev/null 2>&1 &
+else
+  rm -f "$HOME/.config/autostart/atomic-matrix-idle.desktop"
+fi
+
+yad --info --title="Power & Screensaver Saved" \
+  --text="Settings applied:\n• Screen Dim: ${DIM_MIN} min\n• Screen Off: ${OFF_MIN} min\n• System Sleep: ${SLEEP_MIN} min\n• Matrix Screensaver: ${MATRIX_MIN} min" --timeout=5

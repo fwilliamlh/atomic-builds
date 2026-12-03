@@ -3,29 +3,46 @@ FLAG="$HOME/.config/atomic-firstboot-done"
 [ -f "$FLAG" ] && exit 0
 
 CHOICES=$(yad --list --checklist --title="Atomic First-Boot Setup Wizard" \
-  --text="Select optional apps and tools to install now.\nThermal Diagnostics & Power Hub will launch right after:" \
-  --width=600 --height=420 \
-  --column="Install" --column="ID" --column="Application / Tool" --hide-column=2 \
-  TRUE  "flatseal"   "Flatseal (Flatpak Permissions Manager)" \
-  TRUE  "mission"    "Mission Center (GUI System & GPU Monitor)" \
-  TRUE  "sunshine"   "Sunshine (Game/Desktop Streaming Host - Flatpak)" \
-  FALSE "localsend"  "LocalSend (Local Network File Sharing)" \
-  FALSE "obs"        "OBS Studio (Recording & Streaming)" \
-  FALSE "sensors"    "Run sensors-detect --auto (Initialize Motherboard Sensors)" \
+  --text="Select optional browsers, studio, HTPC, and gaming tools to install.\n<i>Hover over any item for a breakdown of what it does.</i>" \
+  --width=700 --height=520 --tooltip-column=4 \
+  --column="Install" --column="ID" --column="Application / Tool" --column="Info" \
+  --hide-column=2 --hide-column=4 \
+  TRUE  "zen"        "Browser: Zen Browser (Clean Firefox Fork)" "Modern, privacy-focused Firefox fork with vertical tabs and clean UI." \
+  FALSE "waterfox"   "Browser: Waterfox (Classic Privacy Firefox)" "Telemetry-free Firefox build with deep customization and legacy UI support." \
+  FALSE "brave"      "Browser: Brave (Chromium + Adblock)" "Chromium-based browser with built-in ad and tracker blocking." \
+  TRUE  "ardour"     "Studio: Ardour DAW (Line 6 USB Ready)" "Full multi-track DAW supporting PipeWire/JACK low-latency USB audio." \
+  TRUE  "katana"     "Studio: Boss Katana Support (qpwgraph + Editor)" "Installs qpwgraph for 4-ch Primary/Secondary USB routing and opens native Katana editor options (FxFloorBoard / KataTone)." \
+  TRUE  "jellyfin"   "HTPC: Jellyfin Desktop Client" "Official Qt6/MPV Jellyfin player with hardware decoding and audio passthrough." \
+  TRUE  "sunshine"   "HTPC: Sunshine Streaming Host" "Low-latency game and desktop streaming server for Moonlight clients." \
+  TRUE  "mission"    "System: Mission Center (GPU/CPU Monitor)" "Windows Task Manager-style GUI for real-time CPU, GPU, disk, and network stats." \
+  TRUE  "flatseal"   "System: Flatseal (Flatpak Permissions)" "GUI manager to toggle filesystem, GPU, and USB permissions for Flatpak apps." \
+  FALSE "localsend"  "Network: LocalSend (LAN File Sharing)" "Fast, offline AirDrop-style file sharing between PC, Android, and iOS." \
+  FALSE "steam"      "Gaming: Steam (Flatpak)" "Valve's gaming client with Proton compatibility layer." \
+  FALSE "obs"        "Studio: OBS Studio (Capture & Stream)" "Hardware-accelerated screen recording and live streaming." \
+  TRUE  "refind_theme" "Bootloader: Matrix Red/Blue Pill rEFInd Theme" "Installs rEFInd to EFI with Morpheus background and Red/Blue Pill OS & Recovery entries." \
+  TRUE  "sensors"    "Hardware: Probe Motherboard Sensors" "Runs sensors-detect --auto so thermal diagnostics read all fan and VRM chips." \
   --button="Run Setup:0" --button="Skip Wizard:1")
 
 if [ $? -eq 0 ] && [ -n "$CHOICES" ]; then
   (
     echo "# Configuring Flathub..."
     flatpak remote-add --if-not-exists --user flathub https://dl.flathub.org/repo/flathub.flatpakrepo
-    [[ "$CHOICES" == *"flatseal"* ]]  && echo "# Installing Flatseal..." && flatpak install -y --user flathub com.github.tchx84.Flatseal
-    [[ "$CHOICES" == *"mission"* ]]   && echo "# Installing Mission Center..." && flatpak install -y --user flathub io.missioncenter.MissionCenter
+    [[ "$CHOICES" == *"zen"* ]]       && echo "# Installing Zen Browser..." && flatpak install -y --user flathub app.zen_browser.zen
+    [[ "$CHOICES" == *"waterfox"* ]]  && echo "# Installing Waterfox..." && flatpak install -y --user flathub net.waterfox.waterfox
+    [[ "$CHOICES" == *"brave"* ]]     && echo "# Installing Brave..." && flatpak install -y --user flathub com.brave.Browser
+    [[ "$CHOICES" == *"ardour"* ]]    && echo "# Installing Ardour DAW..." && flatpak install -y --user flathub org.ardour.Ardour
+    [[ "$CHOICES" == *"katana"* ]]    && echo "# Installing qpwgraph for Boss Katana routing..." && flatpak install -y --user flathub org.rncbc.qpwgraph
+    [[ "$CHOICES" == *"jellyfin"* ]]  && echo "# Installing Jellyfin Desktop..." && flatpak install -y --user flathub org.jellyfin.JellyfinDesktop
     [[ "$CHOICES" == *"sunshine"* ]]  && echo "# Installing Sunshine..." && flatpak install -y --user flathub dev.lizardbyte.app.Sunshine
+    [[ "$CHOICES" == *"mission"* ]]   && echo "# Installing Mission Center..." && flatpak install -y --user flathub io.missioncenter.MissionCenter
+    [[ "$CHOICES" == *"flatseal"* ]]  && echo "# Installing Flatseal..." && flatpak install -y --user flathub com.github.tchx84.Flatseal
     [[ "$CHOICES" == *"localsend"* ]] && echo "# Installing LocalSend..." && flatpak install -y --user flathub org.localsend.localsend_app
+    [[ "$CHOICES" == *"steam"* ]]     && echo "# Installing Steam..." && flatpak install -y --user flathub com.valvesoftware.Steam
     [[ "$CHOICES" == *"obs"* ]]       && echo "# Installing OBS Studio..." && flatpak install -y --user flathub com.obsproject.Studio
+    [[ "$CHOICES" == *"refind_theme"* ]] && echo "# Installing Matrix rEFInd Theme..." && pkexec /usr/bin/atomic-install-refind-theme
     [[ "$CHOICES" == *"sensors"* ]]   && echo "# Probing hardware sensors..." && pkexec sensors-detect --auto
     echo "100"
-  ) | yad --progress --title="Installing Selected Tools..." --pulsate --auto-close --width=450
+  ) | yad --progress --title="Installing Selected Tools..." --pulsate --auto-close --width=460
 fi
 
 mkdir -p "$HOME/.config"

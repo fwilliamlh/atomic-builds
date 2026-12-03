@@ -1,0 +1,22 @@
+#!/usr/bin/env bash
+CONF="$HOME/.config/atomic-screensaver.conf"
+TIMEOUT_MIN=5
+[ -f "$CONF" ] && source "$CONF"
+[ "${TIMEOUT_MIN:-0}" -le 0 ] && exit 0
+TIMEOUT_MS=$((TIMEOUT_MIN * 60000))
+
+while true; do
+  IDLE_MS=$(gdbus call --session --dest org.freedesktop.ScreenSaver \
+    --object-path /ScreenSaver --method org.freedesktop.ScreenSaver.GetSessionIdleTime 2>/dev/null \
+    | awk '{gsub(/[^0-9]/,"",$2); print $2}')
+  if [ -n "$IDLE_MS" ] && [ "$IDLE_MS" -ge "$TIMEOUT_MS" ]; then
+    if ! pgrep -f "atomic-matrix-rain" >/dev/null; then
+      if command -v konsole >/dev/null; then
+        konsole --fullscreen --hide-menubar --hide-tabbar -e /usr/bin/atomic-matrix-rain
+      elif command -v ptyxis >/dev/null; then
+        ptyxis --fullscreen -- /usr/bin/atomic-matrix-rain
+      fi
+    fi
+  fi
+  sleep 10
+done

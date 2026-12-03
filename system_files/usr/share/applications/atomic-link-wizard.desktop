@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Application
+Name=Atomic Device & Account Linker
+Comment=Pair Android/iOS devices and configure online accounts
+Exec=/usr/bin/atomic-link-wizard
+Icon=preferences-desktop-user
+Categories=System;Settings;

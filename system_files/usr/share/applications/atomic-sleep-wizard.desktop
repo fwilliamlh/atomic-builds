@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Application
+Name=Atomic Power, Sleep & Matrix Screensaver
+Comment=Configure display dimming, sleep timeouts, and Matrix rain screensaver
+Exec=/usr/bin/atomic-sleep-wizard
+Icon=preferences-desktop-screensaver
+Categories=System;Settings;

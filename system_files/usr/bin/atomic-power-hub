@@ -1,14 +1,17 @@
 #!/usr/bin/env bash
 CURRENT_PROFILE=$(tuned-adm active 2>/dev/null | awk '{print $NF}')
 ACTION=$(yad --list --title="Atomic Power, Chipset & GPU Hub" \
-  --text="Active System Profile: <b>${CURRENT_PROFILE:-unknown}</b>\nWi-Fi & Bluetooth Power Saving: <b>Disabled</b>\n\nSelect an action or optimization preset:" \
-  --width=560 --height=380 --radiolist \
-  --column="Pick" --column="ID" --column="Action / Preset" --hide-column=2 \
-  TRUE  "perf"    "Auto-Optimize: Max Stability & Performance (latency-performance)" \
-  FALSE "bal"     "Balanced Profile (balanced)" \
-  FALSE "lact"    "Launch LACT (GPU Clocks, Voltage, Power Limits & Fans)" \
-  FALSE "tuned"   "Launch TuneD GUI (CPU, Chipset & Drive Profiles)" \
-  FALSE "diag"    "Run Live Thermal & Throttling Diagnostics" \
+  --text="Active System Profile: <b>${CURRENT_PROFILE:-unknown}</b>\nWi-Fi & Bluetooth Power Saving: <b>Disabled</b>\n<i>Hover over any option for details on what it changes.</i>" \
+  --width=640 --height=400 --radiolist --tooltip-column=4 \
+  --column="Pick" --column="ID" --column="Action / Preset" --column="Info" \
+  --hide-column=2 --hide-column=4 \
+  TRUE  "perf"   "Auto-Optimize: Max Stability & Performance" "Sets TuneD to latency-performance: locks CPU governor to performance, minimizes I/O and scheduling latency." \
+  FALSE "bal"    "Balanced Profile (Daily / Quiet)" "Sets TuneD to balanced: dynamically scales CPU frequencies for lower heat and noise." \
+  FALSE "lact"   "Launch LACT (GPU Voltage, Power & Fans)" "Opens LACT GUI to adjust GPU power limits, clock offsets, undervolting, and custom fan curves." \
+  FALSE "tuned"  "Launch TuneD GUI (Chipset & Drive Profiles)" "Opens full TuneD profile manager for CPU, PCIe, and storage power tuning." \
+  FALSE "diag"   "Run Live Thermal & Throttling Diagnostics" "Displays live CPU/GPU/NVMe temperatures and hardware thermal throttling counters." \
+  FALSE "sleep"  "Configure Sleep, Display & Matrix Screensaver" "Set screen dim/off timers, sleep policy, and the fullscreen Matrix code screensaver." \
+  FALSE "link"   "Launch Account & Device Linking Wizard" "Pair Android/iOS devices and configure online browser/cloud accounts." \
   --button="Apply / Launch:0" --button="Close:1" | cut -d'|' -f2)
 
 case "$ACTION" in
@@ -23,4 +26,6 @@ case "$ACTION" in
   lact)  lact & ;;
   tuned) tuned-gtk & ;;
   diag)  /usr/bin/atomic-thermal-report & ;;
+  sleep) /usr/bin/atomic-sleep-wizard & ;;
+  link)  /usr/bin/atomic-link-wizard & ;;
 esac

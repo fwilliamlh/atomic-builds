@@ -1,0 +1,10 @@
+#!/usr/bin/env bash
+set -e
+refind-install --yes || true
+THEME_DST="/boot/efi/EFI/refind/themes/matrix-pills"
+mkdir -p "$THEME_DST"
+cp -r /usr/share/atomic-refind-theme/* "$THEME_DST/"
+CONF="/boot/efi/EFI/refind/refind.conf"
+if [ -f "$CONF" ] && ! grep -q "themes/matrix-pills/theme.conf" "$CONF"; then
+  echo -e "\ninclude themes/matrix-pills/theme.conf" >> "$CONF"
+fi

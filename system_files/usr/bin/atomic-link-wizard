@@ -1,0 +1,21 @@
+#!/usr/bin/env bash
+ACTION=$(yad --list --title="Account & Device Linking Wizard" \
+  --text="Connect your phones, tablets, and online accounts.\n<i>Hover over any item for setup details.</i>" \
+  --width=600 --height=360 --radiolist --tooltip-column=4 \
+  --column="Pick" --column="ID" --column="Device / Account" --column="Info" \
+  --hide-column=2 --hide-column=4 \
+  TRUE  "android"  "Link Android Phone / Tablet (KDE Connect)" "Opens KDE Connect to pair over Wi-Fi for clipboard sync, notifications, and file transfer." \
+  FALSE "iphone"   "Pair iPhone / iPad via USB (usbmuxd)" "Runs idevicepair to trust a connected iOS device for file access and AirPlay/UxPlay." \
+  FALSE "accounts" "System Online Accounts (Google / Nextcloud)" "Opens desktop Online Accounts settings for calendar, mail, and cloud drive integration." \
+  FALSE "browser"  "Launch Default Browser for Profile Sync" "Opens your browser so you can sign into Mozilla, Zen, or Brave Sync." \
+  --button="Launch:0" --button="Close:1" | cut -d'|' -f2)
+
+case "$ACTION" in
+  android)  kdeconnect-app & ;;
+  iphone)
+    OUT=$(idevicepair pair 2>&1)
+    yad --info --title="iOS USB Pairing" --text="$OUT\n\n(Unlock your iPhone and tap 'Trust' if prompted, then retry.)" --width=420
+    ;;
+  accounts) kcmshell6 kcm_kaccounts 2>/dev/null || systemsettings & ;;
+  browser)  xdg-open https://accounts.firefox.com & ;;
+esac
