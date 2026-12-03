@@ -11,7 +11,7 @@ RUN dnf copr enable -y ryanabx/cosmic-epoch && \
         cosmic-desktop \
         thermald lact \
         lm_sensors smartmontools nvme-cli msr-tools \
-        rEFInd efibootmgr parted dmg2img \
+        rEFInd yad lm_sensors nvme-cli smartmontools kernel-tools tuned-gtk efibootmgr parted dmg2img \
         libimobiledevice ifuse usbmuxd uxplay gstreamer1-libav gstreamer1-plugins-bad-free \
         android-tools scrcpy waydroid \
         podman podman-compose distrobox \

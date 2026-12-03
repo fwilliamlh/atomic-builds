@@ -1,0 +1,35 @@
+#!/usr/bin/env bash
+FLAG="$HOME/.config/atomic-firstboot-done"
+[ -f "$FLAG" ] && exit 0
+
+CHOICES=$(yad --list --checklist --title="Atomic First-Boot Setup Wizard" \
+  --text="Select optional apps and tools to install now.\nThermal Diagnostics & Power Hub will launch right after:" \
+  --width=600 --height=420 \
+  --column="Install" --column="ID" --column="Application / Tool" --hide-column=2 \
+  TRUE  "flatseal"   "Flatseal (Flatpak Permissions Manager)" \
+  TRUE  "mission"    "Mission Center (GUI System & GPU Monitor)" \
+  TRUE  "sunshine"   "Sunshine (Game/Desktop Streaming Host - Flatpak)" \
+  FALSE "localsend"  "LocalSend (Local Network File Sharing)" \
+  FALSE "obs"        "OBS Studio (Recording & Streaming)" \
+  FALSE "sensors"    "Run sensors-detect --auto (Initialize Motherboard Sensors)" \
+  --button="Run Setup:0" --button="Skip Wizard:1")
+
+if [ $? -eq 0 ] && [ -n "$CHOICES" ]; then
+  (
+    echo "# Configuring Flathub..."
+    flatpak remote-add --if-not-exists --user flathub https://dl.flathub.org/repo/flathub.flatpakrepo
+    [[ "$CHOICES" == *"flatseal"* ]]  && echo "# Installing Flatseal..." && flatpak install -y --user flathub com.github.tchx84.Flatseal
+    [[ "$CHOICES" == *"mission"* ]]   && echo "# Installing Mission Center..." && flatpak install -y --user flathub io.missioncenter.MissionCenter
+    [[ "$CHOICES" == *"sunshine"* ]]  && echo "# Installing Sunshine..." && flatpak install -y --user flathub dev.lizardbyte.app.Sunshine
+    [[ "$CHOICES" == *"localsend"* ]] && echo "# Installing LocalSend..." && flatpak install -y --user flathub org.localsend.localsend_app
+    [[ "$CHOICES" == *"obs"* ]]       && echo "# Installing OBS Studio..." && flatpak install -y --user flathub com.obsproject.Studio
+    [[ "$CHOICES" == *"sensors"* ]]   && echo "# Probing hardware sensors..." && pkexec sensors-detect --auto
+    echo "100"
+  ) | yad --progress --title="Installing Selected Tools..." --pulsate --auto-close --width=450
+fi
+
+mkdir -p "$HOME/.config"
+touch "$FLAG"
+
+# Immediately launch post-install thermal diagnostics
+/usr/bin/atomic-thermal-report &

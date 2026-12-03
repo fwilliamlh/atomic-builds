@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Application
+Name=Atomic Power & GPU Hub
+Comment=Manage CPU/Chipset profiles, LACT GPU tuning, and wireless performance
+Exec=/usr/bin/atomic-power-hub
+Icon=preferences-system-power
+Categories=System;Settings;

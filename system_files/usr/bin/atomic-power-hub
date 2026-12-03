@@ -1,0 +1,26 @@
+#!/usr/bin/env bash
+CURRENT_PROFILE=$(tuned-adm active 2>/dev/null | awk '{print $NF}')
+ACTION=$(yad --list --title="Atomic Power, Chipset & GPU Hub" \
+  --text="Active System Profile: <b>${CURRENT_PROFILE:-unknown}</b>\nWi-Fi & Bluetooth Power Saving: <b>Disabled</b>\n\nSelect an action or optimization preset:" \
+  --width=560 --height=380 --radiolist \
+  --column="Pick" --column="ID" --column="Action / Preset" --hide-column=2 \
+  TRUE  "perf"    "Auto-Optimize: Max Stability & Performance (latency-performance)" \
+  FALSE "bal"     "Balanced Profile (balanced)" \
+  FALSE "lact"    "Launch LACT (GPU Clocks, Voltage, Power Limits & Fans)" \
+  FALSE "tuned"   "Launch TuneD GUI (CPU, Chipset & Drive Profiles)" \
+  FALSE "diag"    "Run Live Thermal & Throttling Diagnostics" \
+  --button="Apply / Launch:0" --button="Close:1" | cut -d'|' -f2)
+
+case "$ACTION" in
+  perf)
+    pkexec tuned-adm profile latency-performance && \
+    yad --info --text="Applied <b>latency-performance</b> profile.\nWi-Fi & BT power saving remain disabled." --timeout=4
+    ;;
+  bal)
+    pkexec tuned-adm profile balanced && \
+    yad --info --text="Applied <b>balanced</b> profile." --timeout=4
+    ;;
+  lact)  lact & ;;
+  tuned) tuned-gtk & ;;
+  diag)  /usr/bin/atomic-thermal-report & ;;
+esac

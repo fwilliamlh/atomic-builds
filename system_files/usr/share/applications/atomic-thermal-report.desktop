@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Application
+Name=Atomic Thermal Diagnostics
+Comment=View CPU, GPU, drive temperatures and throttling counters
+Exec=/usr/bin/atomic-thermal-report
+Icon=utilities-system-monitor
+Categories=System;Monitor;

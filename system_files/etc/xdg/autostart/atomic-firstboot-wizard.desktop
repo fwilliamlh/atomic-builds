@@ -1,0 +1,6 @@
+[Desktop Entry]
+Type=Application
+Name=Atomic First-Boot Setup Wizard
+Exec=/usr/bin/atomic-firstboot-wizard
+OnlyShowIn=KDE;COSMIC;
+X-GNOME-Autostart-enabled=true
