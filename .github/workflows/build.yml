@@ -16,7 +16,7 @@ jobs:
           - target: server
             edition: kinoite
             container_tag: server-atomic
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     permissions:
       contents: read
       packages: write
